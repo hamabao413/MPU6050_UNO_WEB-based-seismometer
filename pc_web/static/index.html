@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>UNO Web 地震儀（MPU6050）</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="title">
+        <div class="h1">UNO Web 地震儀（MPU6050）</div>
+        <div class="sub">UNO(USB) → PC(Python) → Web（SSE 即時推送）</div>
+      </div>
+      <div class="statbox">
+        <div class="stat">
+          <div class="k">狀態</div>
+          <div class="v" id="statusText">初始化中…</div>
+        </div>
+        <div class="stat">
+          <div class="k">序列埠</div>
+          <div class="v" id="portText">—</div>
+        </div>
+        <div class="stat">
+          <div class="k">取樣率</div>
+          <div class="v" id="rateText">—</div>
+        </div>
+        <div class="stat">
+          <div class="k">溫度</div>
+          <div class="v" id="tempText">—</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="panelHead">
+        <div class="panelTitle">即時波形（震動強度 strength(g)）</div>
+        <div class="controls">
+          <button id="btnPause" class="btn">暫停</button>
+          <button id="btnClear" class="btn">清除</button>
+          <label class="chk">
+            <input type="checkbox" id="chkAutoScale" checked />
+            <span>自動縮放</span>
+          </label>
+          
+          <label class="sel">
+            <span>模式</span>
+            <select id="modeSel">
+              <option value="strength_g" selected>震動強度 strength(g)</option>
+              <option value="strength_ms2">震動強度 (m/s²)</option>
+              <option value="strength_gal">震動強度 (Gal)</option>
+              <option value="mag_g">合成加速度 mag(g)</option>
+            </select>
+          </label>
+          <label class="range">
+            <span>視窗(秒)</span>
+            <input type="range" id="winSec" min="5" max="120" step="1" value="20" />
+            <span id="winSecVal">20</span>
+          </label>
+
+          <label class="range">
+            <span>增益</span>
+            <input type="range" id="gain" min="0.5" max="8" step="0.1" value="2.0" />
+            <span id="gainVal">2.0</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="canvasWrap">
+        <canvas id="scope" width="1200" height="360"></canvas>
+      </div>
+
+      <div class="legend">
+        <div class="pill">波形：strength(g) = |mag(g) - 1|</div>
+        <div class="pill">事件：來自 Arduino 輸出行「*** QUake Event ***」</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panelHead">
+        <div class="panelTitle">原始訊息（最近）</div>
+        <div class="controls">
+          <button id="btnCopy" class="btn">複製</button>
+        </div>
+      </div>
+      <pre id="log" class="log"></pre>
+    </section>
+
+    <footer class="foot">
+      <div>版本：<span id="ver">—</span></div>
+      <div>本頁面為本機使用；請勿將未信任的序列來源接入。</div>
+    </footer>
+  </div>
+
+    <script>
+    // 版本與前端載入診斷（避免快取/語法錯誤時畫面沒有任何提示）
+    window.__APP_VERSION__ = "v1.1.1";
+    (function(){
+      var verEl = document.getElementById("ver");
+      if(verEl) verEl.textContent = window.__APP_VERSION__;
+      var setStatus = function(t){
+        var el = document.getElementById("statusText");
+        if(el) el.textContent = t;
+      };
+      setStatus("前端載入中…");
+      window.addEventListener("error", function(e){
+        setStatus("前端 JS 錯誤：" + (e && e.message ? e.message : "unknown"));
+      });
+    })();
+  </script>
+  <script src="/static/app.js?v=111" defer onerror="(function(){var el=document.getElementById('statusText'); if(el) el.textContent='app.js 載入失敗（請確認 static/app.js 存在）';})();"></script>
+
+</body>
+</html>
